@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoTask | Todo REST</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="particles-bg"></div>
+
+<header class="topbar glass">
+    <div class="brand">
+        <div class="logo">NT</div>
+        <div>
+            <h1>NeoTask</h1>
+            <p>Tu gestor personal ultrarrápido</p>
+        </div>
+    </div>
+    <div class="session">
+        <div class="user-badge" id="sessionUser">Sin sesión</div>
+        <button id="logoutBtn" class="btn-glow hidden">Desconectar</button>
+    </div>
+</header>
+
+<main class="layout">
+    <section id="loginPanel" class="panel glass login-panel">
+        <h2 class="gradient-text" id="loginTitle">Iniciar Sesión</h2>
+        
+        <form id="loginForm" class="form-grid">
+            <div class="input-group">
+                <input id="username" type="text" value="pepe" required placeholder=" ">
+                <label>Usuario</label>
+            </div>
+            <div class="input-group">
+                <input id="password" type="password" value="12345" required placeholder=" ">
+                <label>Contraseña</label>
+            </div>
+            <button type="submit" class="btn-primary">Entrar al Sistema</button>
+            <p style="text-align: center; margin-top: 1rem;"><a href="#" id="showRegisterBtn" class="gradient-text" style="text-decoration:none; font-weight:600;">¿No tienes cuenta? Regístrate</a></p>
+        </form>
+
+        <form id="registerForm" class="form-grid hidden">
+            <div class="input-group">
+                <input id="regUsername" type="text" required placeholder=" ">
+                <label>Usuario</label>
+            </div>
+            <div class="input-group">
+                <input id="regEmail" type="email" required placeholder=" ">
+                <label>Correo Electrónico</label>
+            </div>
+            <div class="input-group">
+                <input id="regFullname" type="text" required placeholder=" ">
+                <label>Nombre Completo</label>
+            </div>
+            <div class="input-group">
+                <input id="regPassword" type="password" required placeholder=" ">
+                <label>Contraseña</label>
+            </div>
+            <div class="input-group">
+                <input id="regPassword2" type="password" required placeholder=" ">
+                <label>Repetir Contraseña</label>
+            </div>
+            <button type="submit" class="btn-primary">Crear Cuenta</button>
+            <p style="text-align: center; margin-top: 1rem;"><a href="#" id="showLoginBtn" class="gradient-text" style="text-decoration:none; font-weight:600;">¿Ya tienes cuenta? Inicia sesión</a></p>
+        </form>
+        
+        <p class="hint" id="demoHint">Modo Demostración: admin / 12345</p>
+        <p id="loginError" class="error"></p>
+    </section>
+
+    <section id="appPanel" class="app-grid hidden">
+        <nav class="sidebar glass">
+            <button class="nav-btn active" data-tab="tasks">
+                <span class="icon">📋</span> Tareas
+            </button>
+            <button class="nav-btn" data-tab="dashboard">
+                <span class="icon">📊</span> Dashboard
+            </button>
+            <button id="navUsersBtn" class="nav-btn hidden" data-tab="users">
+                <span class="icon">👥</span> Usuarios
+            </button>
+            <button class="nav-btn" data-tab="profile">
+                <span class="icon">⚙️</span> Perfil
+            </button>
+        </nav>
+
+        <div class="content-area glass">
+            <section id="tasks" class="tab-panel active fade-in">
+                <div class="section-head">
+                    <h2>Panel de Tareas</h2>
+                    <button id="reloadTasksBtn" class="btn-secondary">↻ Refrescar</button>
+                </div>
+
+                <form id="taskForm" class="form-container">
+                    <input id="taskId" type="hidden">
+                    <div class="row">
+                        <div class="input-group col-2">
+                            <input id="taskTitle" type="text" required placeholder=" ">
+                            <label>¿Qué necesitas hacer?</label>
+                        </div>
+                        <div class="input-group col-1">
+                            <input id="taskDeadline" type="datetime-local" placeholder=" ">
+                            <label>Fecha Límite</label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="input-group col-1">
+                            <select id="taskPriority">
+                                <option value="LOW">Baja</option>
+                                <option value="MEDIUM" selected>Media</option>
+                                <option value="HIGH">Alta</option>
+                            </select>
+                            <label>Prioridad</label>
+                        </div>
+                        <div class="input-group col-1">
+                            <select id="taskStatus">
+                                <option value="PENDING">Pendiente</option>
+                                <option value="IN_PROGRESS">En Progreso</option>
+                                <option value="COMPLETED">Completada</option>
+                            </select>
+                            <label>Estado</label>
+                        </div>
+                        <label class="checkbox-container col-1">
+                            <input id="taskCompleted" type="checkbox">
+                            <span class="checkmark"></span>
+                            Finalizada
+                        </label>
+                    </div>
+                    <div class="input-group">
+                        <textarea id="taskDescription" rows="2" placeholder=" "></textarea>
+                        <label>Detalles adicionales...</label>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn-primary">⚡ Guardar Tarea</button>
+                        <button id="clearTaskFormBtn" type="button" class="btn-secondary">Limpiar</button>
+                    </div>
+                </form>
+
+                <div class="filters">
+                    <input id="searchTitle" type="text" placeholder="🔍 Buscar por título..." class="search-bar">
+                    <button id="searchBtn" class="btn-secondary">Buscar</button>
+                    <button id="resetSearchBtn" class="btn-text">Ver todas</button>
+                </div>
+
+                <div id="taskList" class="task-grid"></div>
+            </section>
+
+            <section id="dashboard" class="tab-panel fade-in">
+                <div class="section-head">
+                    <h2>Estadísticas</h2>
+                    <button id="reloadDashboardBtn" class="btn-secondary">↻ Refrescar</button>
+                </div>
+                <div id="dashboardContent" class="stats-grid"></div>
+            </section>
+
+            <section id="users" class="tab-panel fade-in">
+                <div class="section-head">
+                    <h2>Directorio de Usuarios</h2>
+                    <button id="reloadUsersBtn" class="btn-secondary">↻ Refrescar</button>
+                </div>
+                <div id="userList" class="user-grid"></div>
+            </section>
+
+            <section id="profile" class="tab-panel fade-in">
+                <div class="section-head">
+                    <h2>Configuración de Cuenta</h2>
+                </div>
+                <form id="profileForm" class="form-container max-w">
+                    <div class="input-group">
+                        <input id="profileUsername" type="text" required placeholder=" ">
+                        <label>Usuario</label>
+                    </div>
+                    <div class="input-group">
+                        <input id="profileEmail" type="email" required placeholder=" ">
+                        <label>Correo Electrónico</label>
+                    </div>
+                    <div class="input-group">
+                        <input id="profileFullname" type="text" placeholder=" ">
+                        <label>Nombre Completo</label>
+                    </div>
+                    <div class="input-group">
+                        <input id="profilePassword" type="password" placeholder=" ">
+                        <label>Nueva contraseña (opcional)</label>
+                    </div>
+                    <button type="submit" class="btn-primary">Actualizar Perfil</button>
+                </form>
+            </section>
+        </div>
+    </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+
+</body>
+</html>

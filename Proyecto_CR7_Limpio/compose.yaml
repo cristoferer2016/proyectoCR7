@@ -1,0 +1,41 @@
+services:
+  # Servicio de Base de Datos
+  database:
+    image: mysql:8.0
+    container_name: neotask-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: sesiondb
+      MYSQL_USER: neotask_user
+      MYSQL_PASSWORD: neotask_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - neotask-network
+
+  # Tu aplicación de Spring Boot
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: neotask-app
+    ports:
+      - "8080:8080"
+    environment:
+      # Aquí le decimos a Spring Boot cómo conectarse al contenedor "database"
+      - SPRING_DATASOURCE_URL=jdbc:mysql://database:3306/sesiondb?allowPublicKeyRetrieval=true&useSSL=false
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root_password
+    depends_on:
+      - database
+    networks:
+      - neotask-network
+
+volumes:
+  mysql_data:
+
+networks:
+  neotask-network:
+    driver: bridge
